@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Algarve · Sep 2025</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:#f0ebe2;color:#1c2b35;min-height:100vh}
+
+.header{background:#0d4f5c;padding:20px 16px 0;color:white;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px rgba(0,0,0,0.2)}
+.header-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;flex-wrap:wrap;gap:4px}
+h1{font-size:24px;font-weight:700;letter-spacing:-0.3px}
+.hdate{font-size:12px;opacity:0.65}
+.bases{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+.bbadge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.b-lag{background:rgba(255,255,255,0.18);color:white;border:1px solid rgba(255,255,255,0.25)}
+.b-alb{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.16)}
+
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:10px 18px;border:none;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;border-bottom:2.5px solid transparent;color:rgba(255,255,255,0.5);transition:color .15s,border-color .15s}
+.tab.active{border-bottom-color:white;color:white}
+.tab-n{font-size:12px;font-weight:600}
+.tab-d{font-size:10px;opacity:.8}
+
+.content{padding:14px 14px 0;max-width:700px;margin:0 auto}
+.day-header{display:flex;justify-content:flex-end;margin-bottom:11px}
+.cur-base{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:600}
+.cur-lagos{background:#dbeafe;color:#1d4ed8}
+.cur-alb{background:#dcfce7;color:#15803d}
+
+.card{background:white;border-radius:14px;overflow:hidden;margin-bottom:10px;box-shadow:0 1px 6px rgba(0,0,0,0.07)}
+.card-head{padding:9px 14px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.head-act{color:#1a7a7a}
+.head-food{color:#c2710c}
+.card-body{padding:13px 14px}
+
+.group+.group{padding-top:10px;margin-top:10px;border-top:1px solid #f3f4f6}
+.group-items{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:5px}
+.group-items li{font-size:14px;color:#374151;line-height:1.5;padding-left:13px;position:relative}
+.group-items li::before{content:'—';position:absolute;left:0;color:#d1d5db;font-size:10px;top:4px}
+
+.group-night{background:#f5f3ff;border-radius:9px;padding:10px 12px}
+.night-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#7c3aed;margin-bottom:6px}
+.group-night .group-items li{color:#374151}
+
+.group-optional{background:#f9fafb;border-radius:9px;padding:10px 12px}
+.opt-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#6b7280;margin-bottom:6px}
+
+.food-item{font-size:14px;color:#374151;line-height:1.5;padding:7px 0;border-bottom:1px solid #f3f4f6}
+.food-item:last-child{border-bottom:none;padding-bottom:0}
+
+.nav{display:flex;justify-content:space-between;padding:4px 0 28px}
+.nav-btn{display:flex;align-items:center;gap:5px;padding:9px 15px;font-size:13px;font-weight:500;color:#374151;background:white;border:1px solid #e5e7eb;border-radius:10px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.06);transition:background .1s,transform .1s}
+.nav-btn:active:not(:disabled){background:#f9fafb;transform:scale(0.97)}
+.nav-btn:disabled{opacity:0.28;cursor:default}
+.arr{font-size:16px;line-height:1}
+
+@media(min-width:580px){
+  .day-grid{display:grid;grid-template-columns:2fr 1fr;gap:10px;align-items:start}
+  .day-grid .card{margin-bottom:0}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="max-width:700px;margin:0 auto">
+    <div class="header-top">
+      <h1>Algarve 🌊</h1>
+      <span class="hdate">15 — 20 septiembre</span>
+    </div>
+    <div class="bases">
+      <span class="bbadge b-lag">📍 Lagos · noches 15–17</span>
+      <span class="bbadge b-alb">📍 Albufeira · noches 18–19</span>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</div>
+
+<div class="content" id="content"></div>
+
+<script>
+const D=[
+  {
+    n:1,date:"Lun 15 Sep",base:"Lagos",bt:"lagos",
+    acts:[
+      {t:"n",items:["Llegamos a Faro","Pillamos un coche de alquiler y nos piramos a Lagos (1h)"]},
+      {t:"n",items:["Tarde de playa","Praia do Dona Ana (la + clásica)","Praia do Camilo","Praia do Túnel","Atardecer en el mirador de Ponta da Piedade (19:30h)"]},
+      {t:"night",items:["A casita a prepararnos","The Strip (calle de bares)","Libertos (discoteca)"]},
+    ],
+    food:["Cena en Pizzería Luzzo o Aroma di Mare"],
+  },
+  {
+    n:2,date:"Mar 16 Sep",base:"Lagos",bt:"lagos",
+    acts:[
+      {t:"n",items:["Mañana tranquila"]},
+      {t:"n",items:[
+        "Cabo de San Vicente (hay senderos por el borde del acantilado, tiendas de jerseis de lana) (55 mins desde Lagos) (MUCHO viento)",
+        "Praia do Beliche (2 mins en coche del cabo) (poco conocida, no tiene chiringuito)",
+        "Fortaleza de Sagres (10 mins del cabo) (3 euros la entrada)",
+        "Praia da Mareta (más grande y urbana) o Praia do Martinhal (más peque y familiar)",
+        "Vuelta a Lagos (45 mins)",
+      ]},
+      {t:"night",items:["Salir por The Strip y sino a un bareto tranquilamente o en casita de copas jugando a juegos"]},
+    ],
+    food:["Comer en Sagres"],
+  },
+  {
+    n:3,date:"Mié 17 Sep",base:"Lagos",bt:"lagos",
+    acts:[
+      {t:"n",items:[
+        "Tour en barco desde el puerto de Lagos (a la 13:00 o 15:00, dura 1h30mins, 20-25 euros pp)",
+        "Ir a Praia do Camilo o Praia Dona Ana",
+        "Ir a Praia da Batata (2mins del centro) y sino paseo por el casco histórico",
+      ]},
+      {t:"night",items:["Última salida por the Strip"]},
+    ],
+    food:["O David","Aroma di Mare","A Forja"],
+  },
+  {
+    n:4,date:"Jue 18 Sep",base:"→ Albufeira",bt:"alb",
+    acts:[
+      {t:"n",items:[
+        "Check out de Lagos",
+        "Nos piramos a Benagil por la mañana para el tour en catamarán",
+        "Tour en catamarán (35 euros pp, 2 horitas)",
+        "Praia da Marinha (20 mins desde Benagil) (si queremos tumbona tenemos que llevar afectivo)",
+        "Carvoeiro Boardwalk (20 mins de paseo con vistas a las formaciones de Algar Seco) (10 mins de la Marinha)",
+      ]},
+      {t:"opt",items:["Opcional: Percurso dos Sete Vales Suspensos (ruta de senderismo de 2-3 horas con vistas top)"]},
+      {t:"night",items:["Salimos a KADOC (una de las discos más grandes de Europa, al aire libre con salas, ponen reggaetón, entrada 10-15 euros, abre a las 00:00)"]},
+    ],
+    food:["Comer en Carvoeiro (20 mins desde Benagil)","Cena en Portimao/Albufeira Old Town"],
+  },
+  {
+    n:5,date:"Vie 19 Sep",base:"Albufeira",bt:"alb",
+    acts:[
+      {t:"n",items:[
+        "Praia da Falésia (40 mins desde Carvoeiro)",
+        "Praia dos Arrifes (15 mins desde Falésia)",
+        "Si nos da tiempo Praia dos Pescadores",
+        "Praia do Coelha (atardecer 18:00-19:00) (15 mins de Albufeira)",
+      ]},
+      {t:"night",items:["Salir a Kiss Club o 7 Club"]},
+    ],
+    food:["La Bodega"],
+  },
+];
+
+let cur=0;
+
+function tabs(){
+  document.getElementById('tabs').innerHTML=D.map((d,i)=>`
+    <button class="tab ${i===cur?'active':''}" onclick="go(${i})">
+      <span class="tab-n">DÍA ${d.n}</span>
+      <span class="tab-d">${d.date}</span>
+    </button>`).join('');
+}
+
+function content(){
+  const d=D[cur];
+  const groups=d.acts.map(g=>{
+    const li=g.items.map(x=>`<li>${x}</li>`).join('');
+    if(g.t==='night') return `<div class="group"><div class="group-night"><div class="night-label">🌙 Noche</div><ul class="group-items">${li}</ul></div></div>`;
+    if(g.t==='opt')  return `<div class="group"><div class="group-optional"><div class="opt-label">Opcional</div><ul class="group-items">${li}</ul></div></div>`;
+    return `<div class="group"><ul class="group-items">${li}</ul></div>`;
+  }).join('');
+
+  const food=d.food.map(f=>`<div class="food-item">${f}</div>`).join('');
+
+  document.getElementById('content').innerHTML=`
+    <div class="day-header">
+      <span class="cur-base cur-${d.bt}">${d.base}</span>
+    </div>
+    <div class="day-grid">
+      <div class="card">
+        <div class="card-head head-act">📍 Actividades</div>
+        <div class="card-body">${groups}</div>
+      </div>
+      <div class="card">
+        <div class="card-head head-food">🍽️ Comida y cena</div>
+        <div class="card-body">${food}</div>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="nav-btn" onclick="go(${cur-1})" ${cur===0?'disabled':''}>
+        <span class="arr">←</span> Día anterior
+      </button>
+      <button class="nav-btn" onclick="go(${cur+1})" ${cur===D.length-1?'disabled':''}>
+        Día siguiente <span class="arr">→</span>
+      </button>
+    </div>`;
+}
+
+function go(i){
+  if(i<0||i>=D.length)return;
+  cur=i;
+  tabs();
+  content();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+tabs();
+content();
+</script>
+</body>
+</html>
